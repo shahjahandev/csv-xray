@@ -1,0 +1,12 @@
+customer_id,name,email,age,signup_date,city,total_spent
+001,Ayesha Khan,ayesha@example.com,29,2024-03-11, Toronto,412.50
+002,Marco Ruiz,marco@example.com,-4,2024-03-12,Toronto,98.00
+003,Li Wei,not-an-email,41,2099-01-01,Toronto,120.75
+004,Sara Ahmed,sara@example.com,35,2024-04-02,Mississauga,N/A
+005,Tom Becker,tom@example.com,9999,2024-04-03,,
+006,Priya Nair,priya@example.com,31,2024-04-05,Brampton,260.10
+006,Priya Nair,priya@example.com,31,2024-04-05,Brampton,260.10
+007,Jonas Berg,jonas@example.com,44,2024-04-09,Toronto,87.20
+008,Emma Wilson,emma@example.com,38,2024-04-10,Toronto,15000.00
+009,Omar Farouk,omar@example.com,52,2024-04-11,unknown,143.60
+010,Nina Petrova,nina@example.com,27,2024-04-12,Toronto,176.45
