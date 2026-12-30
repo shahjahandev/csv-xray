@@ -32,6 +32,16 @@ class TestCsvXray(unittest.TestCase):
         sql = [f.fix_sql for f in report.findings if f.fix_sql]
         self.assertTrue(any("customers" in s and "NULL" in s for s in sql))
 
+    def test_mixed_capitalisation_is_flagged(self):
+        rows = load_rows("id,city\n1,Toronto\n2,toronto\n3,TORONTO\n4,Brampton\n")
+        report = analyze(rows)
+        self.assertIn("same value, different capitalisation", issues(report))
+
+    def test_consistent_capitalisation_is_not_flagged(self):
+        rows = load_rows("id,city\n1,Toronto\n2,Toronto\n3,Brampton\n")
+        report = analyze(rows)
+        self.assertNotIn("same value, different capitalisation", issues(report))
+
     def test_empty_input(self):
         report = analyze([])
         self.assertEqual(report.score, 0)
