@@ -131,6 +131,17 @@ def analyze(rows: list[dict], table: str = "your_table") -> Report:
                 "low", h, "stray whitespace",
                 f"{messy_space} value(s) have leading or trailing spaces, so 'Toronto' != ' Toronto'",
                 f"UPDATE {table} SET {_q(h)} = trim({_q(h)});"))
+        # "Toronto" and "toronto" are one city to a human and two
+        # groups to a GROUP BY. No auto fix here, initcap would
+        # mangle names like McDonald, so a human picks the spelling.
+        casings = {}
+        for v in present:
+            casings.setdefault(v.lower(), set()).add(v)
+        mixed_case = [sorted(s) for s in casings.values() if len(s) > 1]
+        if mixed_case:
+            findings.append(Finding(
+                "low", h, "same value, different capitalisation",
+                f"{mixed_case[:3]} will count as different values in a GROUP BY"))
         if len(kinds) > 1 and inferred in ("int", "float", "date"):
             odd = {k: c for k, c in kinds.items() if k != inferred}
             findings.append(Finding(
