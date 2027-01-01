@@ -42,6 +42,16 @@ class TestCsvXray(unittest.TestCase):
         report = analyze(rows)
         self.assertNotIn("same value, different capitalisation", issues(report))
 
+    def test_mixed_date_formats_are_flagged(self):
+        rows = load_rows("id,signup\n1,2024-03-11\n2,12/03/2024\n3,2024-03-13\n")
+        report = analyze(rows)
+        self.assertIn("mixed date formats", issues(report))
+
+    def test_single_date_format_is_not_flagged(self):
+        rows = load_rows("id,signup\n1,2024-03-11\n2,2024-03-12\n3,2024-03-13\n")
+        report = analyze(rows)
+        self.assertNotIn("mixed date formats", issues(report))
+
     def test_empty_input(self):
         report = analyze([])
         self.assertEqual(report.score, 0)
