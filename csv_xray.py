@@ -170,6 +170,23 @@ def analyze(rows: list[dict], table: str = "your_table") -> Report:
                         f"{len(outliers)} value(s) sit far outside the pack (median {statistics.median(nums):g}): "
                         f"{[int(o) if o == int(o) else o for o in outliers[:4]]}"))
         if inferred == "date":
+            # 2024-03-11 in one row and 11/03/2024 in the next means
+            # two systems wrote this column. Worse, 03/04/2024 reads
+            # as March 4 or April 3 depending on who parses it.
+            formats = set()
+            for v in present:
+                for fmt in DATE_FORMATS:
+                    try:
+                        datetime.strptime(v, fmt)
+                        formats.add(fmt)
+                        break
+                    except ValueError:
+                        continue
+            if len(formats) > 1:
+                findings.append(Finding(
+                    "medium", h, "mixed date formats",
+                    f"dates are written {len(formats)} different ways here, "
+                    "so day and month can get swapped on import"))
             future = [v for v in present if (_parse_date(v) or date.min) > date.today()]
             if future:
                 findings.append(Finding("medium", h, "dates from the future",
